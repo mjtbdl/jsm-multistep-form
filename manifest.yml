@@ -1,20 +1,38 @@
-modules:
-  jiraServiceManagement:portalRequestCreatePropertyPanel:
-    - key: jsm-multistep-form-hello-world-portal-request-create-property-panel
-      resource: main
-      resolver:
-        function: resolver
-      render: native
-      title: jsm-multistep-form
-  function:
-    - key: resolver
-      handler: index.handler
-resources:
-  - key: main
-    path: src/frontend/index.jsx
-app:
-  runtime:
-    name: nodejs22.x
-    memoryMB: 256
-    architecture: arm64
-  id: ari:cloud:ecosystem::app/b976464e-6690-4323-a52a-51ef5c0c36b1
+  modules:
+    jiraServiceManagement:portalRequestCreatePropertyPanel:
+      - key: jsm-multistep-form-portal-request-create-property-panel
+        resource: portal-properties
+        resolver:
+          function: resolver
+        render: native
+        title: jsm-multistep-form
+    jiraServiceManagement:portalRequestDetail:
+      - key: jsm-multistep-form-portal-request-detail
+        resource: portal-details
+        resolver:
+          function: resolver
+        render: native
+        title: jsm-multistep-form-detail
+    function:
+      - key: resolver
+        handler: index.handler
+  resources:
+    - key: portal-properties
+      path: src/frontend/index.jsx
+    - key: portal-details
+      path: src/frontend/details.jsx
+    - key: attachments
+      path: static/attachments
+  permissions:
+    scopes:
+      - 'read:jira-work'
+      - 'write:jira-work'
+    content:
+      styles:
+        - 'unsafe-inline'
+  app:
+    runtime:
+      name: nodejs22.x
+      memoryMB: 256
+      architecture: arm64
+    id: ari:cloud:ecosystem::app/b976464e-6690-4323-a52a-51ef5c0c36b1
