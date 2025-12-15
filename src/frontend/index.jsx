@@ -19,7 +19,7 @@ const App = () => {
     { name: 'newsletter', value: 'nonews', label: 'No' },
   ];
 
-  useEffect(() => {
+  const handleSubmitData = () => {
     const fields = Object.entries(formData).map(([key, value]) => ({
       key,
       value
@@ -31,7 +31,7 @@ const App = () => {
     };
 
     view.submit(data).catch(err => console.error('Submit error:', err));
-  }, [formData]);
+  };
 
   const handleFieldChange = (fieldName, value) => {
     setFormData(prev => ({
@@ -66,6 +66,9 @@ const App = () => {
             <Label labelFor="title">Title</Label>
             <Textfield 
               name="title"
+              isRequired
+              minLength={5}
+              maxLength={100}
               onChange={(e) => handleFieldChange('title', e.target.value)}
               value={formData.title}
             />
@@ -73,6 +76,9 @@ const App = () => {
             <Label labelFor="description">Description</Label>
             <Textfield 
               name="description"
+              isRequired
+              minLength={5}
+              maxLength={3000}
               onChange={(e) => handleFieldChange('description', e.target.value)}
               value={formData.description}
             />
@@ -104,6 +110,9 @@ const App = () => {
             <Label labelFor="id">ID</Label>
             <Textfield 
               name="id"
+              isRequired
+              maxLength={50}
+              type="number"
               onChange={(e) => handleFieldChange('id', e.target.value)}
               value={formData.id}
             />
@@ -125,13 +134,21 @@ const App = () => {
           >
             Back
           </Button>
-          <Button 
-            appearance="primary" 
-            onClick={() => setCurrentStep(2)}
-            isDisabled={currentStep === 2}
-          >
-            Next
-          </Button>
+          {currentStep === 1 ? (
+            <Button 
+              appearance="primary" 
+              onClick={() => setCurrentStep(2)}
+            >
+              Next
+            </Button>
+          ) : (
+            <Button 
+              appearance="primary" 
+              onClick={handleSubmitData}
+            >
+              Save Data
+            </Button>
+          )}
           <Button appearance="warning" onClick={() => setModalStatus(true)}>
             Add Attachment
           </Button>
