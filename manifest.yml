@@ -30,6 +30,10 @@
     content:
       styles:
         - 'unsafe-inline'
+    external:
+      fetch:
+        backend:
+          - address: jira-file-upload-function-ekhvcpfwcqdka0ak.polandcentral-01.azurewebsites.net
   app:
     runtime:
       name: nodejs22.x

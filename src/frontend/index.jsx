@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ForgeReconciler, {Modal, ModalTransition, Frame, ProgressTracker, RadioGroup, Form, ButtonGroup, Select, Label, FormHeader, FormSection, FormFooter, Textfield, Button} from '@forge/react';
-import { view } from '@forge/bridge';
+import { view, invoke } from '@forge/bridge';
 
 const App = () => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -11,7 +11,8 @@ const App = () => {
     urgent: '',
     category: '',
     id: '',
-    newsletter: ''
+    newsletter: '',
+    attachments: []
   });
 
   const newsOptions = [
@@ -39,6 +40,38 @@ const App = () => {
       [fieldName]: value
     }));
   };
+
+  // Handle modal close - check for uploaded files
+  const handleModalClose = async () => {
+    try {
+        const pendingUploads = sessionStorage.getItem('pendingUploads');
+        
+        if (pendingUploads) {
+            const filesData = JSON.parse(pendingUploads);
+            sessionStorage.removeItem('pendingUploads');
+            
+            // Upload each file via backend
+            const uploadedFiles = [];
+            for (const fileData of filesData) {
+                const result = await invoke('uploadToAzure', fileData);
+                if (result && result.success) {
+                    uploadedFiles.push({
+                        name: fileData.name,
+                        url: result.url,
+                        size: fileData.size
+                    });
+                }
+            }
+            
+            if (uploadedFiles.length > 0) {
+                handleFieldChange('attachments', uploadedFiles);
+            }
+        }
+    } catch (error) {
+        console.error('Error uploading files:', error);
+    }
+    setModalStatus(false);
+};
 
   return (
     <>
@@ -140,7 +173,7 @@ const App = () => {
     </Form>
     <ModalTransition>
       {modalStatus && (
-        <Modal onClose={() => setModalStatus(false)}>
+        <Modal onClose={handleModalClose}>
           <Frame resource="attachments" />
         </Modal>
       )}

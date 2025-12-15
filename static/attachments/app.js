@@ -1,4 +1,5 @@
 let filesToUpload = [];
+let uploadedFilesData = [];
 
 function switchTab(tabName) {
     document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
@@ -110,4 +111,52 @@ function formatFileSize(bytes) {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+// Convert files to base64 and store in sessionStorage for parent to retrieve
+const uploadBtn = document.getElementById('uploadBtn');
+
+uploadBtn.addEventListener('click', async () => {
+    if (filesToUpload.length === 0) {
+        alert('No files to upload');
+        return;
+    }
+
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = 'Processing...';
+
+    try {
+        const filesData = [];
+        
+        for (const file of filesToUpload) {
+            const base64 = await fileToBase64(file);
+            filesData.push({
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                data: base64
+            });
+        }
+
+        // Store in sessionStorage for parent window to retrieve
+        sessionStorage.setItem('pendingUploads', JSON.stringify(filesData));
+        
+        alert('Files ready! Close this modal to upload.');
+        
+    } catch (error) {
+        console.error('Error processing files:', error);
+        alert('Failed to process files');
+    } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = 'Upload Files';
+    }
+});
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
 }
